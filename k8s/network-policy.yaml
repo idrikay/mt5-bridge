@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mt5-bridge
+  namespace: apps
+spec:
+  podSelector:
+    matchLabels:
+      app: mt5-bridge
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - port: 3015
+  egress:
+    - ports:
+        - port: 443   # MetaAPI + HTTPS outbound
+        - port: 53    # DNS

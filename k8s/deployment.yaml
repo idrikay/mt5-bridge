@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mt5-bridge
+  namespace: apps
+  labels:
+    app: mt5-bridge
+spec:
+  # MetaAPI streaming connection is stateful.
+  # Multiple replicas would open duplicate broker sessions and risk double-executing signals.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mt5-bridge
+  template:
+    metadata:
+      labels:
+        app: mt5-bridge
+    spec:
+      # Ensure the pod never runs as root even if the image is misconfigured.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+
+      containers:
+        - name: mt5-bridge
+          # Don't use latest tag in production - This is just to simplify
+          # Image tag is set by the CI pipeline on each deploy via kubectl set image.
+          # Replace OWNER with your GitHub username when deploying manually.
+          image: ghcr.io/OWNER/mt5-bridge:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3015
+
+          # Drop all Linux capabilities — this process needs none.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+
+          # Credentials are injected from the Kubernetes secret created by CI.
+          envFrom:
+            - secretRef:
+                name: mt5-bridge-credentials
+
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "250m"
+
+          # Readiness: pod only receives traffic once MetaAPI has had time to connect.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3015
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+
+          startupProbe:
+           httpGet:
+             path: /health
+             port: 3015
+           failureThreshold: 12
+           periodSeconds: 10
+          # Liveness: restart the pod if the server stops responding.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3015
+            periodSeconds: 30
+            failureThreshold: 3

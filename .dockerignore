@@ -1,0 +1,6 @@
+.git
+.github
+.env
+*.log
+node_modules
+k8s

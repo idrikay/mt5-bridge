@@ -1,0 +1,11 @@
+# Transitive dependency of metaapi.cloud-sdk — no upstream fix available
+# Reviewed: 2026-05-26
+CVE-2019-10768
+
+# Transitive dependency locked by metaapi.cloud-sdk — no upstream fix available.
+# Reviewed 2026-05-28. These code paths (PBKDF2, template functions) are not
+# exercised by this application — metaapi uses these packages for internal
+# serialisation only.
+CVE-2023-46233
+CVE-2021-23358
+CVE-2026-31789

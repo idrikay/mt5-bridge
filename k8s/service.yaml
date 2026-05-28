@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mt5-bridge
+  namespace: apps
+  labels:
+    app: mt5-bridge
+spec:
+  # ClusterIP keeps the service internal to the cluster.
+  # Expose it externally via your existing Ingress + Cloudflare rather than
+  # a LoadBalancer — this avoids assigning a raw public IP to a trading endpoint.
+  type: ClusterIP
+  selector:
+    app: mt5-bridge
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3015
+      protocol: TCP
